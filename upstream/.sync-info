@@ -1,5 +1,5 @@
-commit=6770a5f204be250b3ceff7028755f1dc576ed181
-timestamp=2026-12-16T13:09:43Z
+commit=1df5b3dff20b155ee4f35ebbe613ed1ce56738b4
+timestamp=2026-12-26T08:08:12Z
 upstream_url=https://github.com/shuyu-labs/BigBanana-AI-Director
 upstream_branch=main
-source_ref=3.5.0-1-g6770a5f
+source_ref=3.5.0-15-g1df5b3d

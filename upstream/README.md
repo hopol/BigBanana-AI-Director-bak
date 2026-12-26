@@ -6,7 +6,7 @@
 [![中文](https://img.shields.io/badge/Language-中文-blue.svg)](./README.md)
 [![English](https://img.shields.io/badge/Language-English-gray.svg)](./README_EN.md)
 [![日本語](https://img.shields.io/badge/Language-日本語-gray.svg)](./README_JA.md)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-lightgrey.svg)](./LICENSE)
 [![Deploy: Docker](https://img.shields.io/badge/Deploy-Docker-2496ED.svg)](./docker-compose.yaml)
 [![Platform: Web / Windows / macOS](https://img.shields.io/badge/Platform-Web%20%7C%20Windows%20%7C%20macOS-informational.svg)](#在线使用)
 
@@ -28,7 +28,7 @@
 | **和「一句话生成」工具有什么不同？** | 它反对「抽卡式」生成，采用 **Script-to-Asset-to-Keyframe** 工作流：先把角色和场景资产锁死，再用首尾关键帧控制镜头，而不是靠提示词碰运气。 |
 | **最适合谁？** | 需要**角色长期一致**的连载创作者、网文 IP 改编团队、有剧本意识且愿意做轻量微调的内容工作室。 |
 | **不适合谁？** | 只想点一次按钮就出爆款、完全不愿做分镜或台词微调的用户。这是**工业化生产工具，不是一键生成玩具**。 |
-| **免费吗？** | 软件本身免费（Docker 镜像 / 客户端 / 在线版均无授权费）。AI 模型调用按实际用量付费，通过 API Key 自行配置。 |
+| **免费吗？** | 个人学习与非商业用途免费（PolyForm Noncommercial 1.0.0）；商业使用需购买商业授权。AI 模型调用按实际用量付费，通过 API Key 自行配置。 |
 | **能用在哪里？** | 在线版（浏览器直接开）、Docker 自托管、Windows / macOS 桌面客户端，共三种方式。 |
 | **数据存在哪？** | 主要保存在**本地浏览器环境**（IndexedDB），不上传服务器，角色 IP 与创意留在创作者手里。 |
 
@@ -65,10 +65,9 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 
 ## 版本发布说明
 
-由于近期出现大量抄袭、搬运不署名，且个别情况较为恶劣，后续版本将仅通过官方 Docker 镜像发布，不再继续公开同步源码。
+本项目以源码开放方式发布，采用 [PolyForm Noncommercial 1.0.0](./LICENSE) 许可证：个人学习、研究与非商业用途免费；**商业使用（含企业内部生产经营、付费服务、SaaS / 托管、OEM / 白标、转售等）需购买商业授权**。
 
-当前仓库保留为公开说明与历史参考版本，实际部署、更新与运行请以 `docker-compose.yaml` 和官方镜像为准。
-我们仍然针对商业版用户提供完整源码交付。
+历史版本曾以 CC BY-NC-SA 4.0 / BigBanana Community License 1.0 发布，已发布版本的许可不因本次变更而撤回。详见 [RELEASE-POLICY.md](./RELEASE-POLICY.md) 与 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)。
 
 ---
 
@@ -99,7 +98,7 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 ![镜头与帧1](./images/镜头与帧1.png)
 
 ### Phase 04: 成片交付
-![CutOS剪辑](./images/CutOs剪辑.png)
+![剪辑交付](./images/CutOs剪辑.png)
 ![成片导出](./images/成片导出.png)
 
 ### 提示词管理
@@ -112,7 +111,7 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 传统的 Text-to-Video 往往难以控制具体的运镜和起止画面。BigBanana 引入了动画制作中的 **关键帧 (Keyframe)** 概念：
 
 1. **先画后动**：先生成精准的起始帧 (Start) 和结束帧 (End)。
-2. **插值生成**：利用 Veo 模型在两帧之间生成平滑的视频过渡。
+2. **插值生成**：利用支持首尾帧的 Vidu Q3 等模型在两帧之间生成平滑的视频过渡。
 3. **资产约束**：所有画面生成均受到「角色定妆照」和「场景概念图」的强约束，杜绝人物变形。
 
 ### 角色一致性的三重保障
@@ -139,6 +138,10 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 
 * **结构化剧本生成**：输入故事大纲、小说片段或单集创意，AI 自动拆解出角色、场景、道具、镜头等结构化结果。
 * **配置驱动生成**：可设置语言、目标时长、视觉风格和模型组合，统一控制后续全链路输出。
+* **默认聊天模型**：使用 `gpt-6.1-sol`，API Key 验证使用同一默认模型。聊天模型预设以 `types/model.ts` 中的内置列表为准；旧激活模型被移除后回退到默认模型，仍可用的已选模型保持不变。
+* **聊天 Token 参数兼容**：GPT-6 系列（含 `gpt-6.1-sol`）使用 `max_completion_tokens`，其他模型保留 `max_tokens`。API Key 验证、流式 / 非流式聊天和图片风格识别统一按实际 API 模型名选择字段，自定义模型的 `apiModel` 映射同样生效；原有 Token 限额不变。
+* **旧剧集兼容**：保留 `gpt-5.6-terra` 内置模型，旧剧集指定该型号时继续使用 Terra，不随当前激活模型变化。
+* **失效聊天模型兜底**：显式指定的聊天模型不在注册列表中（或 API 型号匹配不唯一）时，记录警告并使用默认模型，而不是当前激活模型。旧剧集和旧模型配置中的失效选择会回写为默认型号；已注册的自定义模型及历史生成记录保留。不指定模型的调用仍使用当前激活模型。
 * **AI 续写与手动精修**：支持对剧本正文、角色视觉描述、镜头动作、台词和提示词进行续写、改写与逐项手动编辑。
 * **全自动计划预审**：在正式批量生成前，系统会先给出全自动生产方案，允许你逐镜头决定使用「九宫格分镜」还是「首尾帧」链路。
 
@@ -156,6 +159,12 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 * **九宫格分镜预览**：可先生成 9 个候选视角，再选择整图或裁切单格作为首帧，快速确认构图方案。
 * **上下文感知生成**：镜头生成时会自动读取当前场景图、角色服装参考和道具参考，显著降低「不连戏」。
 * **双视频链路**：既支持单图 Image-to-Video，也支持首尾帧插值生成。
+* **Vidu Q3 / Q4 新接口**：AntSK 使用 `/v1/videos` 创建、`/v1/videos/{id}` 轮询，顶层传入 `seconds`、`resolution`、`audio`、`aspect_ratio` 和 `images`。其中 `seconds` 必须为字符串（如 `"3"`），图片统一使用 `images` 字符串数组；网关的 `input_reference` 仅支持单字符串，不能传图片数组。前端仍按整数校验时长。Q3 Pro/Turbo 支持 1–16 秒，1 张图为图生视频、2 张图按顺序为首尾帧、3–7 张图为多参考图；Q4 Preview 支持 3–16 秒，1 张图为图生视频、2–15 张图为多参考图，不支持首尾帧。默认 720p、开启音频，按秒计费（价格以平台为准）。工作台与导演助手自动收集场景、角色、道具，按 `[@N]` 标注参考图；多参考图中的起止画面仅为内容参考。Q3 的“首帧 + 一张资产图”会明确提示补充到至少 3 张，避免误走首尾帧；超限不会在接口层静默丢图。可运行 `npm run test:vidu` 离线验证协议，无视频费用。已用 Q3 Turbo、1 秒、3 张参考图真实验证创建、轮询与 MP4 下载，成片时长约 1.04 秒；其余模型和模式由离线回归覆盖。
+
+* **Vidu 按秒价格**：Q3 Turbo 为 $0.4/秒，Q3 Pro 与 Q4 Preview 均为 $0.875/秒；Q4 Preview 是 Vidu 最强参考模型。
+* **Muse Video 2 / Kling 4.5 / Gemini Omni 视频模型**：`muse-video-2` 为 $0.3/秒，按秒计费，支持 5–30 秒整数时长（默认 5 秒）、720p、16:9 / 9:16；图片只能通过 `reference_images` 数组传入（支持多参考图），会拒绝 `image` / `input_reference` / `image_url` 等单帧字段。工作台与导演助手按参考图模式收集首帧（或九宫格整图）、场景、角色/服装和道具，含首帧最多 10 张，作为 `reference_images` 发送并自动附加 `@N` 提示词标注。`kling-4.5` 为 $0.6/秒，按秒计费，支持 3–45 秒（默认 5 秒）、1080p、16:9 / 9:16 / 1:1，仅支持单个 `image_url` 首帧（首帧或九宫格整图），不支持多参考图、尾帧或数组帧。两者沿用原 `muse-video` 的 JSON `POST /v1/videos` 异步流程，旧 `muse-video` 模型自动按别名迁移到 `muse-video-2`。`gemini-omni-1.2-flash` 保持 $3/次，支持 3–15 秒，默认 5 秒、720p；平台固定走多参考图模式，将首帧（起始构图）、场景、角色/服装和道具作为 `image_references` 字符串数组传入，含首帧合计最多 10 张。已有尾帧由工作台/导演助手忽略并提示，不再导致资产参考丢失，也不发送 `first_frame` / `last_frame`；首帧只是参考图，不承诺上游强制首帧锁定。没有资产图时也将首帧放入单元素参考数组。三者均通过 new-api 网关转发至 `gemini_image_size_zicc` 的 JSON `POST /v1/videos`，传入数字 `duration`，以同一任务 ID 查询 `/v1/videos/{id}` 并携带 Bearer 鉴权下载 `/content`。兼容 `done/completed/succeeded/success` 成功状态与取消/过期失败状态，非 JSON 状态、未知状态和非视频下载会显式报错；支持 `video/*` 和 `application/octet-stream` 二进制内容，不把 JSON 相对路径当成已下载视频。按秒模型的价格会按视频时长计入批量预算，实际扣费由网关价卡决定。可运行 `npm run test:omni-muse` 离线验证，无视频费用。
+
+* **HappyWan / Kling-V3**：沿用 HappyHorse 的网关渠道，向 `/v1/videos` 按顺序提交 multipart `input_reference[]`。工作台和导演助手收集开场图、场景、角色、道具，代理入口合计最多接收 9 张图。HappyWan 将开场图与素材一起作为参考；Kling-V3 将第一张设为首帧，要求至少再提供一张不同的参考图。两者均支持 3–15 秒、720p、横屏和竖屏。批量预算按 HappyWan $0.30/秒、Kling-V3 $1.20/秒计算。部署时将网关模型 `happywan`、`Kling-V3` 指向更新后的 `sora2hh-soph`，并在网关设置相应费率。
 
 ### Phase 04: 成片交付 (Delivery Center)
 
@@ -180,12 +189,12 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 | **Docker 自托管** | `docker-compose up -d` 一键启动，浏览器访问 `localhost:3005` | 私有化部署、团队内网、数据自主可控 |
 | **桌面客户端** | Windows 10+ / macOS 11+，基于 Electron 构建，安装包约 122MB，安装即用 | 离线剧本编辑、本地工作流 |
 
-### 公开版运行形态
+### 运行形态
 
-* **交付方式**：公开仓库主要提供说明文档、`docker-compose.yaml` 与官方 Docker 镜像部署入口，不再持续同步源码更新。
-* **运行方式**：通过官方 Docker 镜像启动完整工作台，浏览器访问即可使用，无需自行编译前端或手动组装运行环境。
+* **交付方式**：GitHub 公开仓库（稳定版源码）、`docker-compose.yaml` 与官方 Docker 镜像。
+* **运行方式**：可通过官方 Docker 镜像一键启动，也可基于公开源码自行构建；浏览器访问 `localhost:3005`。
 * **模型接入**：默认通过 AntSK API 统一接入文本、图像、视频模型，面向一站式配置与调用。
-* **数据保存**：项目数据主要保存在本地浏览器环境中，适合个人创作与轻量协作；版本升级以官方镜像发布为准。
+* **数据保存**：项目数据主要保存在本地浏览器环境中，适合个人创作与轻量协作；版本升级以稳定版发布为准。
 
 ---
 
@@ -193,29 +202,27 @@ AI 漫剧最致命的痛点不是画质、不是配音，而是**角色一致性
 
 ### BigBanana 是免费的吗？有隐藏收费吗？
 
-软件本身免费。Docker 镜像、桌面客户端和在线版均不收取软件授权费、订阅费或功能解锁费。**AI 模型调用费用由各供应商按实际用量收取**，你需要在各平台注册并配置 API Key。如需低成本体验，建议先用免费额度较多的模型（如 DeepSeek）。
+个人学习、研究与非商业用途免费。Docker 镜像、桌面客户端和在线版均不收取软件授权费、订阅费或功能解锁费。**商业使用需购买商业授权**（工作室 / 企业生产经营、付费服务、SaaS、OEM / 白标等，详见 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)）。**AI 模型调用费用由各供应商按实际用量收取**，你需要在各平台注册并配置 API Key。如需低成本体验，建议先用免费额度较多的模型（如 DeepSeek）。
 
-### 为什么后续版本不再公开同步源码？
+### 商业使用需要购买授权吗？
 
-由于多次出现抄袭、不署名转载甚至恶意搬运，后续功能更新将只通过官方 Docker 镜像提供，不再同步公开源码。当前公开仓库保留为说明文档、`docker-compose.yaml` 与历史参考信息。**我们仍然针对商业版用户提供完整源码交付。**
-
-> 这是一个被动的维护策略调整，并非放弃开源社区。完整的授权条款与商业合作方式见下方「许可证」章节。
+需要。本项目采用 PolyForm Noncommercial 1.0.0 许可证，仅允许非商业用途。工作室 / 企业生产经营、付费服务、SaaS / 托管、OEM / 白标、转售等商业使用需购买商业授权。企业可申请 30 天免费评估授权；年营收不超过 100 万元的小微团队可申请免费商用授权。详见 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)。
 
 ### 生成的漫剧内容可以商用吗？版权归谁？
 
 使用 BigBanana 创作的内容**版权归创作者所有**。但需注意两点：
-1. 本项目代码采用 **CC BY-NC-SA 4.0** 协议，**商业使用需获取授权**（联系 antskpro@qq.com）。
+1. 本项目代码采用 **PolyForm Noncommercial 1.0.0** 协议，**商业使用需获取商业授权**（联系 antskpro@qq.com）。
 2. 各 AI 模型供应商对生成内容的使用条款不同（如 OpenAI 允许商用、Google 有特定限制），商用前请查阅对应供应商的服务协议。
 
 ### 必须使用 AntSK API 吗？可以换成别的模型渠道吗？
 
-公开版默认通过 AntSK API 统一接入，其优势是**跨模型兼容**（文本 / 图像 / 视频一站配置）与**价格优势**（低于官方渠道 80%）。如果你更倾向其他渠道，完全可以自行使用 OpenAI 或 Google 官方服务——这是正常且被尊重的选择。如需对接私有模型网关或深度定制，可基于商业版源码交付另行适配。
+本项目默认通过 AntSK API 统一接入，其优势是**跨模型兼容**（文本 / 图像 / 视频一站配置）与**价格优势**（官方渠道 1–2 折）。如果你更倾向其他渠道，完全可以自行使用 OpenAI 或 Google 官方服务——这是正常且被尊重的选择。如需对接私有模型网关或深度定制，可联系 **antskpro@qq.com** 咨询。
 
 ### 数据存在哪里？安全吗？
 
 项目数据主要保存在**浏览器本地环境（IndexedDB）**，不依赖服务端存储。剧本、角色设定和生成画面优先留在本地设备内。这对正在孵化原创角色、尚未公开 IP 的创作者尤其重要——**你的角色资产，应该在你手里。**
 
-> 需要注意：本地存储模式更适合个人创作与轻量协作，如需多人实时协作，请评估商业版方案。
+> 需要注意：本地存储模式更适合个人创作与轻量协作，如需多人实时协作，可联系 **antskpro@qq.com** 咨询。
 
 ### 新手能用吗？学习成本高吗？
 
@@ -240,13 +247,13 @@ BigBanana 是**工业化生产工具**，不是一键生成玩具。你不需要
 本项目深度集成 [**AntSK API 平台**](https://api.antsk.cn/)，为创作者提供极致性价比的 AI 能力：
 
 ### 全模型覆盖
-* **文本模型**: GPT-5.2、GPT-5.1、Claude 4.6 Sonnet
-* **视觉模型**: Nano Banana Pro、Gpt Image 2
+* **文本模型**: GPT-6.3、GPT-6.2、Claude Opus 5.6、Claude Opus 5.5
+* **视觉模型**: Nano Banana Pro、GPT Image 2.6
 * **视频模型**: Sora-2、Veo-3.1、Vidu、Seedance 2.0、happyhorse 等
 * **一站式调用**：统一 API 接口，无需多平台切换。OpenAI 兼容协议，零代码迁移成本。
 
 ### 超值定价
-* **官方 2 折以下**：所有模型价格均低于官方渠道 80%
+* **官方 1–2 折**：所有模型价格约为官方渠道的 10%–20%
 * **按需计费**：无最低消费，用多少付多少
 * **企业级稳定性**：99.9% SLA 保障，7x24 技术支持
 
@@ -268,7 +275,7 @@ BigBanana 是**工业化生产工具**，不是一键生成玩具。你不需要
 
 ## 项目部署
 
-### 镜像部署（公开版）
+### 镜像部署
 
 ```bash
 # 1. 获取部署文件
@@ -289,12 +296,24 @@ docker-compose logs -f
 docker-compose down
 ```
 
+> **Apple Silicon（M1–M4）说明**：官方镜像目前仅提供 `linux/amd64` 架构，`docker-compose.yaml` 已默认指定 `platform: ${DOCKER_PLATFORM:-linux/amd64}`，Docker Desktop 会自动通过 Rosetta / QEMU 转译运行，可直接使用 `docker-compose up -d`。如需原生 arm64 性能，推荐使用下方「从源码构建」在本机构建 arm64 镜像。后续发布多架构镜像后，可设置 `DOCKER_PLATFORM=linux/arm64` 拉取原生镜像。
+
 ### 更新官方镜像
 
 ```bash
 # 拉取最新版官方镜像并重建容器
 docker-compose pull
 docker-compose up -d --force-recreate
+```
+
+### 从源码构建（可选）
+
+仓库包含完整源码与 Dockerfile，也可以直接从源码构建（按当前机器架构原生构建，Apple Silicon 会自动构建 arm64 镜像）：
+
+```bash
+git clone https://github.com/shuyu-labs/BigBanana-AI-Director.git
+cd BigBanana-AI-Director
+docker-compose -f docker-compose.build.yaml up -d --build
 ```
 
 ---
@@ -342,13 +361,18 @@ docker-compose up -d --force-recreate
 
 ## 许可证
 
-本项目采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可证。
+本项目采用 [PolyForm Noncommercial 1.0.0](./LICENSE)（源码开放，非 OSI 批准的开源许可证）。
 
-- ✅ 允许个人学习和非商业用途
-- ✅ 允许修改和二次创作（需使用相同许可证）
-- ❌ 禁止商业用途（需获得商业授权）
+- ✅ 允许个人学习、研究、实验、非商业创作
+- ✅ 允许修改和再分发（限非商业目的，需保留版权声明与 `Required Notice`，并附带许可证文本或链接）
+- ❌ 商业使用需获得商业授权（含企业内部生产经营、付费服务、SaaS、OEM / 白标等）
+- ❌ 不得使用 BigBanana / AntSK 的名称、Logo 等品牌资产（详见 [TRADEMARK.md](./TRADEMARK.md)）
 
-如需商业授权，请联系：**antskpro@qq.com**
+商业授权咨询：**antskpro@qq.com** ｜ 详见 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)
+
+> 企业可申请 30 天免费评估授权；年营收不超过 100 万元的小微团队可申请免费商用授权，详见 [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)。
+
+> 中文参考译本见 [LICENSE.zh-CN.md](./LICENSE.zh-CN.md)；如与英文原文不一致，以英文原文为准。
 
 ---
 
@@ -358,7 +382,10 @@ docker-compose up -d --force-recreate
 |------|------|
 | GitHub 仓库 | [github.com/shuyu-labs/BigBanana-AI-Director](https://github.com/shuyu-labs/BigBanana-AI-Director) |
 | 在线体验 | [director.tree456.com](https://director.tree456.com/) |
-| 商业版源码咨询 | [AI 漫剧制作平台与商业版源码](https://director.tree456.com/ai-motion-comic-generator.html) |
+| 商业授权咨询 | [AI 漫剧制作平台与商业授权](https://director.tree456.com/ai-motion-comic-generator.html) |
+| 发布策略 | [RELEASE-POLICY.md](./RELEASE-POLICY.md) |
+| 商业授权说明 | [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md) |
+| 许可证 | [PolyForm Noncommercial 1.0.0](./LICENSE) |
 | AntSK API 注册 | [api.antsk.cn](https://api.antsk.cn/) |
 | 轻量创作工坊 | [bigbanana.tree456.com](https://bigbanana.tree456.com/) |
 

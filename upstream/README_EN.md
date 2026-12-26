@@ -6,7 +6,7 @@
 [![中文](https://img.shields.io/badge/Language-中文-gray.svg)](./README.md)
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](./README_EN.md)
 [![日本語](https://img.shields.io/badge/Language-日本語-gray.svg)](./README_JA.md)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-lightgrey.svg)](./LICENSE)
 [![Deploy: Docker](https://img.shields.io/badge/Deploy-Docker-2496ED.svg)](./docker-compose.yaml)
 [![Platform: Web / Windows / macOS](https://img.shields.io/badge/Platform-Web%20%7C%20Windows%20%7C%20macOS-informational.svg)](#online-version)
 
@@ -28,7 +28,7 @@
 | **How is it different from "one-click" tools?** | It rejects "slot machine" generation. Instead it uses a **Script-to-Asset-to-Keyframe** workflow: lock down character and scene assets first, then control every shot with start/end keyframes — not luck with prompts. |
 | **Who is it for?** | Serial-content creators who need **long-term character consistency**, web-novel IP adaptation teams, and content studios with script awareness willing to do light manual tuning. |
 | **Who is it NOT for?** | Users who want one button to produce a viral hit, or refuse to touch storyboards or dialogue. This is an **industrial production tool, not a one-click toy**. |
-| **Is it free?** | The software itself is free — Docker image, desktop client, and online version all charge no license fee. AI model calls are billed by usage via your own API Key. |
+| **Is it free?** | Free for personal study and noncommercial use (PolyForm Noncommercial 1.0.0); commercial use requires a commercial license. AI model calls are billed by usage via your own API Key. |
 | **How can I run it?** | Three ways: online version (open in browser), self-hosted Docker, or Windows / macOS desktop client. |
 | **Where is my data stored?** | Mainly in your **local browser environment** (IndexedDB), not on a server. Your character IP and creative work stay in your hands. |
 
@@ -65,10 +65,9 @@ The most critical pain point in AI motion comics isn't image quality or dubbing 
 
 ## Release Policy
 
-Due to repeated plagiarism, reposting without attribution, and several severe abuse cases, future updates will be delivered only through official Docker images and will no longer be published as updated public source code.
+This project is source-available under the [PolyForm Noncommercial License 1.0.0](./LICENSE): free for personal study, research, and noncommercial use. **Commercial use (including internal business production, paid services, SaaS / hosting, OEM / white-label, resale, etc.) requires a commercial license.**
 
-This repository remains available as public documentation and a historical reference snapshot. For deployment and upgrades, use `docker-compose.yaml` with the official images.
-We still provide full source code delivery for commercial edition customers.
+Earlier versions were published under CC BY-NC-SA 4.0 / BigBanana Community License 1.0; licenses of already-published versions are not revoked by this change. See [RELEASE-POLICY.md](./RELEASE-POLICY.md) and [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md).
 
 ---
 
@@ -99,7 +98,7 @@ We still provide full source code delivery for commercial edition customers.
 ![Shots & Frames Detail](./images/镜头与帧1.png)
 
 ### Phase 04: Delivery Center
-![CutOS Rough Cut](./images/CutOs剪辑.png)
+![Editing & Delivery](./images/CutOs剪辑.png)
 ![Delivery Center](./images/成片导出.png)
 
 ### Prompt Management
@@ -112,7 +111,7 @@ We still provide full source code delivery for commercial edition customers.
 Traditional Text-to-Video models often struggle with specific camera movements and precise start/end states. BigBanana introduces the animation concept of **Keyframes**:
 
 1. **Draw First, Move Later**: First, generate precise Start and End frames.
-2. **Interpolation**: Use the Veo model to generate smooth video transitions between these two frames.
+2. **Interpolation**: Use models supporting start/end frames, such as Vidu Q3, to generate smooth video transitions between these two frames.
 3. **Asset Constraint**: All visual generation is strictly constrained by "Character Sheets" and "Scene Concepts" to prevent hallucinations or inconsistencies.
 
 ### Triple guarantee for character consistency
@@ -139,6 +138,10 @@ This is BigBanana's core competitive advantage, and the key to whether an AI mot
 
 * **Structured script generation**: Input a story outline, novel excerpt, or single-episode idea; the AI decomposes it into structured characters, scenes, props, and shots.
 * **Configuration-driven generation**: Set language, target duration, visual style, and model combination to control the entire downstream pipeline.
+* **Default chat model**: Uses `gpt-6.1-sol`; API Key validation uses the same default model. Chat model presets follow the built-in list in `types/model.ts`; if the previously active model is removed, the system falls back to the default model while keeping any still-available selected model unchanged.
+* **Chat token parameter compatibility**: GPT-6 series models (including `gpt-6.1-sol`) use `max_completion_tokens`, while other models keep `max_tokens`. API Key validation, streaming / non-streaming chat, and image style recognition all select the field based on the actual API model name; custom models' `apiModel` mapping applies as well. Existing token limits are unchanged.
+* **Legacy episode compatibility**: The built-in `gpt-5.6-terra` model is retained; episodes that specify this model continue to use Terra regardless of the currently active model.
+* **Fallback for invalid chat models**: When an explicitly specified chat model is not in the registry (or its API model name does not match uniquely), the system logs a warning and uses the default model instead of the currently active model. Invalid selections in legacy episodes and old model configurations are written back to the default model; registered custom models and historical generation records are preserved. Calls that do not specify a model still use the currently active model.
 * **AI continuation & manual refinement**: Continue, rewrite, and manually edit script text, character visual descriptions, shot actions, dialogue, and prompts.
 * **Full-auto plan pre-review**: Before batch generation begins, the system presents a full-auto production plan, letting you decide shot by shot whether to use the "nine-grid storyboard" or "start/end keyframe" pipeline.
 
@@ -156,6 +159,12 @@ This is BigBanana's core competitive advantage, and the key to whether an AI mot
 * **Nine-grid storyboard preview**: Generate 9 candidate angles first, then choose a full image or crop a single cell as the first frame to confirm composition quickly.
 * **Context-aware generation**: Shot generation automatically reads the current scene image, character wardrobe reference, and prop reference, significantly reducing continuity breaks.
 * **Dual video pipelines**: Supports both single-image Image-to-Video and start/end keyframe interpolation.
+* **New Vidu Q3 / Q4 API**: AntSK creates tasks with `/v1/videos` and polls `/v1/videos/{id}`, passing `seconds`, `resolution`, `audio`, `aspect_ratio`, and `images` at the top level. `seconds` must be a string (e.g. `"3"`), and images are always passed as an `images` string array; the gateway's `input_reference` only accepts a single string and cannot take an image array. The frontend still validates duration as an integer. Q3 Pro/Turbo supports 1–16 seconds: 1 image for image-to-video, 2 images in order as start/end frames, and 3–7 images as multi-reference. Q4 Preview supports 3–16 seconds: 1 image for image-to-video and 2–15 images as multi-reference, with no start/end frame mode. Defaults are 720p with audio enabled, billed per second (prices subject to the platform). The workbench and Director Assistant automatically collect scene, character, and prop references and label them with `[@N]`; start/end frames in multi-reference mode are content references only. For Q3, "first frame + one asset image" explicitly prompts the user to add references up to at least 3 to avoid accidentally using the start/end frame mode; excess images are never silently dropped at the API layer. Run `npm run test:vidu` to verify the protocol offline with no video cost. Creation, polling, and MP4 download have been verified with Q3 Turbo, 1 second, and 3 reference images; the output duration was about 1.04 seconds. Other models and modes are covered by offline regression tests.
+
+* **Vidu per-second pricing**: Q3 Turbo is $0.4/second; Q3 Pro and Q4 Preview are both $0.875/second. Q4 Preview is Vidu's strongest reference model.
+* **Muse Video 2 / Kling 4.5 / Gemini Omni video models**: `muse-video-2` costs $0.3/sec (billed per second), supports an integer duration of 5–30 seconds (default 5 seconds), 720p, and 16:9 / 9:16. Images are accepted only through the `reference_images` array (multi-reference) and single-frame fields such as `image` / `input_reference` / `image_url` are rejected. The workbench and Director Assistant collect the first frame (or full grid image), scene, characters/wardrobe, and props as references, up to 10 total including the opening image, send them as `reference_images`, and add `@N` prompt annotations automatically. `kling-4.5` costs $0.6/sec (billed per second), supports 3–45 seconds (default 5 seconds), 1080p, and 16:9 / 9:16 / 1:1, and accepts only a single `image_url` first frame (a first frame or the full grid image); it does not support multiple references, end frames, or frame arrays. Both reuse the original `muse-video` JSON `POST /v1/videos` async flow, and legacy `muse-video` selections migrate to `muse-video-2` via alias. `gemini-omni-1.2-flash` stays at $3 per run, supports 3–15 seconds, defaults to 5 seconds at 720p, and always uses multi-reference mode on the platform: the first frame (starting composition), scene, characters/wardrobe, and props are passed as an `image_references` string array, up to 10 images including the first frame. Any existing end frame is ignored by the workbench / Director Assistant with a notice, so asset references are no longer lost and `first_frame` / `last_frame` are not sent; the first frame is only a reference image and does not guarantee upstream first-frame locking. Even without asset images, the first frame is placed in a single-element reference array. All three are forwarded through the new-api gateway to `gemini_image_size_zicc` via JSON `POST /v1/videos` with a numeric `duration`, polled at `/v1/videos/{id}` using the same task ID, and downloaded from `/content` with Bearer authentication. Success statuses `done/completed/succeeded/success` and cancelled/expired failure statuses are supported; non-JSON statuses, unknown statuses, and non-video downloads raise explicit errors. Both `video/*` and `application/octet-stream` binary content are supported, and JSON relative paths are not treated as downloaded video. Per-second models are quoted in batch budgets by video duration; actual billing is determined by the gateway price card. Run `npm run test:omni-muse` to verify offline with no video cost.
+
+* **HappyWan / Kling-V3**: These use the same gateway channel as HappyHorse and submit multipart `input_reference[]` in order to `/v1/videos`. The workbench and Director Assistant collect the opening frame, scenes, characters, and props, with the proxy accepting up to 9 images in total. HappyWan uses the opening frame together with the assets as references; Kling-V3 uses the first image as the start frame and requires at least one additional distinct reference image. Both support 3–15 seconds, 720p, landscape, and portrait. Batch budget is calculated at $0.30/second for HappyWan and $1.20/second for Kling-V3. During deployment, point gateway models `happywan` and `Kling-V3` to the updated `sora2hh-soph` and configure the corresponding rates in the gateway.
 
 ### Phase 04: Delivery Center
 
@@ -180,12 +189,12 @@ This is BigBanana's core competitive advantage, and the key to whether an AI mot
 | **Self-hosted Docker** | `docker-compose up -d` to start; browse to `localhost:3005` | Private deployment, internal networks, full data control |
 | **Desktop client** | Windows 10+ / macOS 11+, built on Electron, ~122MB installer, ready out of the box | Offline script editing, local workflows |
 
-### Public edition runtime
+### Runtime
 
-* **Delivery**: The public repository mainly provides documentation, `docker-compose.yaml`, and the official Docker image entry point. Source code updates are no longer continuously synced.
-* **Runtime**: Launch the full workbench via the official Docker image and use it in a browser — no manual frontend compilation or environment assembly required.
+* **Delivery**: Public GitHub repository (stable source), `docker-compose.yaml`, and official Docker images.
+* **Runtime**: Launch with the official Docker image in one command, or build from the public source; open `localhost:3005` in your browser.
 * **Model access**: Text, image, and video models are unified through AntSK API by default for one-stop configuration and invocation.
-* **Data storage**: Project data is stored mainly in the local browser environment, suited to individual creation and lightweight collaboration. Version upgrades follow official image releases.
+* **Data storage**: Project data is stored mainly in the local browser environment, suited to individual creation and lightweight collaboration. Upgrades follow community stable releases.
 
 ---
 
@@ -193,29 +202,27 @@ This is BigBanana's core competitive advantage, and the key to whether an AI mot
 
 ### Is BigBanana free? Are there hidden charges?
 
-The software itself is free. The Docker image, desktop client, and online version charge no license fee, subscription, or feature-unlock fee. **AI model usage fees are billed by each provider based on actual consumption** — you register and configure your own API Key. For a low-cost trial, start with models offering generous free tiers (such as DeepSeek).
+Free for personal study, research, and noncommercial use. The Docker image, desktop client, and online version charge no license fee, subscription, or feature-unlock fee. **Commercial use requires a commercial license** (studio / enterprise production, paid services, SaaS, OEM / white-label, etc. — see [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)). **AI model usage fees are billed by each provider based on actual consumption** — you register and configure your own API Key. For a low-cost trial, start with models offering generous free tiers (such as DeepSeek).
 
-### Why is source code no longer synced publicly in later versions?
+### Do I need a commercial license for commercial use?
 
-Due to repeated plagiarism, unattributed reposting, and even malicious re-hosting, future feature updates will be delivered only through official Docker images rather than public source sync. This public repository remains as documentation, `docker-compose.yaml`, and historical reference. **We still deliver full source code to commercial edition customers.**
-
-> This is a reactive maintenance-policy adjustment, not an abandonment of the open-source community. Full licensing terms and commercial cooperation details are in the License section below.
+Yes. This project is licensed under the PolyForm Noncommercial License 1.0.0, which permits noncommercial use only. Commercial use — studio / enterprise production, paid services, SaaS / hosting, OEM / white-label, resale, etc. — requires a commercial license. Enterprises can apply for a free 30-day evaluation license; small teams with annual revenue of no more than RMB 1,000,000 can apply for a free commercial license. See [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md).
 
 ### Can I use generated content commercially? Who owns the copyright?
 
 Content created with BigBanana is **owned by the creator**. Two caveats apply:
-1. This project's code uses the **CC BY-NC-SA 4.0** license — **commercial use requires authorization** (contact antskpro@qq.com).
+1. This project's code uses the **PolyForm Noncommercial 1.0.0** license — **commercial use requires a commercial license** (contact antskpro@qq.com).
 2. Each AI model provider has different terms for AI-generated content (e.g. OpenAI permits commercial use, Google has specific restrictions). Check the relevant provider's service agreement before commercial use.
 
 ### Do I have to use AntSK API? Can I switch model providers?
 
-The public edition uses AntSK API by default for unified access, with the advantages of **cross-model compatibility** (text / image / video configured in one place) and **pricing well below official rates**. If you prefer other channels, you are entirely free to use OpenAI or Google official services instead — that is a normal and respected choice. For private model gateways or deep customization, adapt based on commercial edition source delivery.
+This project uses AntSK API by default for unified access, with the advantages of **cross-model compatibility** (text / image / video configured in one place) and **pricing well below official rates** (roughly 10–20% of official pricing). If you prefer other channels, you are entirely free to use OpenAI or Google official services instead — that is a normal and respected choice. For private model gateways or deep customization, contact **antskpro@qq.com**.
 
 ### Where is my data stored? Is it safe?
 
 Project data is stored mainly in the **local browser environment (IndexedDB)** without server-side dependency. Scripts, character designs, and generated images stay primarily on your local device. This matters especially for creators incubating original characters and unreleased IP — **your character assets should stay in your hands.**
 
-> Note: local storage suits individual creation and lightweight collaboration. For real-time multi-user collaboration, evaluate the commercial edition.
+> Note: local storage suits individual creation and lightweight collaboration. For real-time multi-user collaboration, contact **antskpro@qq.com**.
 
 ### Is it beginner-friendly? How steep is the learning curve?
 
@@ -240,13 +247,13 @@ It depends on length and complexity. For a **5-minute short motion comic with 10
 This project deeply integrates the [**AntSK API platform**](https://api.antsk.cn/) to give creators maximum value from AI capabilities:
 
 ### Full model coverage
-* **Text models**: GPT-5.2, GPT-5.1, Claude 4.6 Sonnet
-* **Vision models**: Nano Banana Pro, Gpt Image 2
+* **Text models**: GPT-6.3, GPT-6.2, Claude Opus 5.6, Claude Opus 5.5
+* **Vision models**: Nano Banana Pro, GPT Image 2.6
 * **Video models**: Sora-2, Veo-3.1, Vidu, Seedance 2.0, happyhorse, and more
 * **One-stop invocation**: Unified API interface, no multi-platform switching. OpenAI-compatible protocol, zero-code migration.
 
 ### Pricing advantage
-* **Below 20% of official rates**: all model prices are over 80% lower than official channels
+* **10–20% of official rates**: all model prices are roughly 10–20% of official channel pricing
 * **Pay as you go**: no minimum spend
 * **Enterprise-grade stability**: 99.9% SLA, 24x7 technical support
 
@@ -268,7 +275,7 @@ This project deeply integrates the [**AntSK API platform**](https://api.antsk.cn
 
 ## Deployment
 
-### Image deployment (public edition)
+### Image deployment
 
 ```bash
 # 1. Get deployment files
@@ -289,12 +296,24 @@ docker-compose logs -f
 docker-compose down
 ```
 
+> **Apple Silicon (M1–M4) note**: The official images are currently published for `linux/amd64` only. `docker-compose.yaml` sets `platform: ${DOCKER_PLATFORM:-linux/amd64}`, so Docker Desktop can run them automatically through Rosetta / QEMU emulation with `docker-compose up -d`. For native arm64 performance, use "Build from source" below to build an arm64 image locally. Once multi-arch images are published, set `DOCKER_PLATFORM=linux/arm64` to pull the native image.
+
 ### Update the official image
 
 ```bash
 # Pull the latest official image and recreate containers
 docker-compose pull
 docker-compose up -d --force-recreate
+```
+
+### Build from source (optional)
+
+The repository contains the full source code and Dockerfiles. You can also build directly from source (built natively for your machine's architecture; Apple Silicon automatically builds an arm64 image):
+
+```bash
+git clone https://github.com/shuyu-labs/BigBanana-AI-Director.git
+cd BigBanana-AI-Director
+docker-compose -f docker-compose.build.yaml up -d --build
 ```
 
 ---
@@ -342,13 +361,18 @@ If you need to **finish a single creation task quickly**, try our online tool pl
 
 ## License
 
-This project is released under the [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license.
+This project is released under the [PolyForm Noncommercial 1.0.0](./LICENSE) license (source-available; not an OSI-approved open source license).
 
-- ✅ Personal learning and non-commercial use permitted
-- ✅ Modification and derivative works permitted (under the same license)
-- ❌ Commercial use prohibited (commercial authorization required)
+- ✅ Personal study, research, experimentation, and noncommercial creation permitted
+- ✅ Modification and redistribution permitted for noncommercial purposes, provided copyright notices and the `Required Notice` are kept and the license text or URL is included
+- ❌ Commercial use requires a commercial license (including internal business production, paid services, SaaS, OEM / white-label, etc.)
+- ❌ No right to use BigBanana / AntSK names, logos, or other brand assets (see [TRADEMARK.md](./TRADEMARK.md))
 
-For commercial authorization, contact: **antskpro@qq.com**
+Commercial licensing: **antskpro@qq.com** | See [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)
+
+> Enterprises can apply for a free 30-day evaluation license; small teams with annual revenue of no more than RMB 1,000,000 can apply for a free commercial license. See [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md).
+
+> A Chinese reference translation is available at [LICENSE.zh-CN.md](./LICENSE.zh-CN.md). If there is any inconsistency, the English text controls.
 
 ---
 
@@ -358,7 +382,10 @@ For commercial authorization, contact: **antskpro@qq.com**
 |----------|-----|
 | GitHub repository | [github.com/shuyu-labs/BigBanana-AI-Director](https://github.com/shuyu-labs/BigBanana-AI-Director) |
 | Online demo | [director.tree456.com](https://director.tree456.com/) |
-| Commercial source inquiry | [AI Motion Comic Platform & Commercial Source](https://director.tree456.com/ai-motion-comic-generator.html) |
+| Commercial licensing | [AI Motion Comic Platform & Commercial Licensing](https://director.tree456.com/ai-motion-comic-generator.html) |
+| Release policy | [RELEASE-POLICY.md](./RELEASE-POLICY.md) |
+| Commercial license | [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md) |
+| License | [PolyForm Noncommercial 1.0.0](./LICENSE) |
 | AntSK API registration | [api.antsk.cn](https://api.antsk.cn/) |
 | Lightweight creation studio | [bigbanana.tree456.com](https://bigbanana.tree456.com/) |
 
